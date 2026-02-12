@@ -1,0 +1,705 @@
+{
+  "info": {
+    "_postman_id": "role-auth-jwt-api",
+    "name": "Role-Based JWT Authentication API",
+    "description": "Complete API collection for testing role-based JWT authentication with CRUD operations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. PUBLIC - Register User",
+      "item": [
+        {
+          "name": "Register as CUSTOMER",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\",\n  \"email\": \"alice@example.com\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Register a new CUSTOMER user. Note: ADMIN role cannot be registered via this endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "Register as SURVEYOR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password456\",\n  \"email\": \"bob@example.com\",\n  \"role\": \"SURVEYOR\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Register a new SURVEYOR user"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. PUBLIC - Login & Get JWT Token",
+      "item": [
+        {
+          "name": "Login as CUSTOMER (alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"customerToken\", jsonData.token);",
+                  "pm.environment.set(\"customerUsername\", \"alice\");",
+                  "pm.environment.set(\"customerId\", \"1\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Login as CUSTOMER and get JWT token. Token is automatically saved to environment variable 'customerToken'"
+          },
+          "response": []
+        },
+        {
+          "name": "Login as SURVEYOR (bob)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"surveyorToken\", jsonData.token);",
+                  "pm.environment.set(\"surveyorUsername\", \"bob\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bob\",\n  \"password\": \"password456\",\n  \"role\": \"SURVEYOR\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Login as SURVEYOR and get JWT token"
+          },
+          "response": []
+        },
+        {
+          "name": "Login as ADMIN (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.environment.set(\"adminToken\", jsonData.token);",
+                  "pm.environment.set(\"adminUsername\", \"admin\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Login as default ADMIN user and get JWT token. Default credentials: admin/admin"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. ADMIN - Create New Admin",
+      "item": [
+        {
+          "name": "Create New Admin User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin2\",\n  \"password\": \"admin2pass\",\n  \"email\": \"admin2@example.com\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/admin/create",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "admin",
+                "create"
+              ]
+            },
+            "description": "Create a new ADMIN user. Requires valid ADMIN JWT token in Authorization header."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. CRUD - Get User Profile",
+      "item": [
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/user/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Get current user's profile information. Requires valid JWT token."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID (ADMIN Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/admin/user/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "admin",
+                "user",
+                "1"
+              ]
+            },
+            "description": "Get specific user by ID. ADMIN only access."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users (ADMIN Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/admin/users",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            },
+            "description": "Get list of all users in the system. ADMIN only access."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. CRUD - Update User",
+      "item": [
+        {
+          "name": "Update Own Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice.updated@example.com\",\n  \"password\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/user/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Update your own profile (email and password). Requires valid JWT token."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User by ID (ADMIN Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"email\": \"alice.admin@example.com\",\n  \"password\": \"newpassword456\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/admin/user/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "admin",
+                "user",
+                "1"
+              ]
+            },
+            "description": "Update any user by ID. ADMIN only access."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. CRUD - Delete User",
+      "item": [
+        {
+          "name": "Delete Own Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/user/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Delete your own account. Requires valid JWT token."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User by ID (ADMIN Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/admin/user/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "admin",
+                "user",
+                "2"
+              ]
+            },
+            "description": "Delete any user by ID. ADMIN only access."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. JWT VERIFICATION - Decode Token",
+      "item": [
+        {
+          "name": "Verify JWT Token (Test Endpoint)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{customerToken}}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/verify-token",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "verify-token"
+              ]
+            },
+            "description": "Verify a JWT token and see its decoded claims (username, userId, role, expiration time, etc.)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. ERROR TESTS - Test Error Scenarios",
+      "item": [
+        {
+          "name": "Login with Wrong Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrongpassword\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Test: Invalid credentials should return 401 Unauthorized"
+          },
+          "response": []
+        },
+        {
+          "name": "Login with Wrong Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"password123\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Test: Role mismatch should return 403 Forbidden"
+          },
+          "response": []
+        },
+        {
+          "name": "Register as ADMIN (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin3\",\n  \"password\": \"admin3pass\",\n  \"email\": \"admin3@example.com\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Test: Cannot register as ADMIN via public endpoint - should return 403 Forbidden"
+          },
+          "response": []
+        },
+        {
+          "name": "Access Admin Endpoint as CUSTOMER (Should Fail)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/admin/users",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            },
+            "description": "Test: CUSTOMER trying to access ADMIN endpoint - should return 403 Forbidden"
+          },
+          "response": []
+        },
+        {
+          "name": "Missing Authorization Header",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:8081/api/user/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Test: Accessing protected endpoint without token - should return 401 Unauthorized"
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid/Expired JWT Token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MTUxNjIzOTAyMn0.invalid"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/user/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Test: Invalid or expired JWT token - should return 401 Unauthorized"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "customerUsername",
+      "value": "alice"
+    },
+    {
+      "key": "customerId",
+      "value": "1"
+    },
+    {
+      "key": "surveyorToken",
+      "value": ""
+    },
+    {
+      "key": "surveyorUsername",
+      "value": "bob"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "adminUsername",
+      "value": "admin"
+    }
+  ]
+}

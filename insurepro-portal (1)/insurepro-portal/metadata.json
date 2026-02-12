@@ -1,0 +1,9 @@
+
+{
+  "name": "InsurePro Portal",
+  "description": "A high-performance, role-based insurance management system featuring AI-powered claims assistance and a modern, mobile-first glassmorphism design.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
